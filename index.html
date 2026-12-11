@@ -3053,9 +3053,13 @@
   <!-- AI chat assistant -->
   <script>
     (function () {
-      // Where the Python backend runs. When the site is served by the backend itself
-      // (uvicorn on :8000) this is same-origin; otherwise set your deployed URL here.
-      const CHAT_API_BASE = (location.port === '8000') ? '' : 'http://localhost:8000';
+      // Where the Python backend runs:
+      //  - served by the backend itself (uvicorn on :8000)  -> same origin
+      //  - opened locally some other way (Live Server etc.) -> local backend
+      //  - live site                                        -> Render backend
+      const RENDER_API = 'https://aritra-portfolio-chat.onrender.com'; // your Render service URL
+      const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+      const CHAT_API_BASE = location.port === '8000' ? '' : (isLocal ? 'http://localhost:8000' : RENDER_API);
 
       const fab = document.getElementById('chatFab');
       const panel = document.getElementById('chatPanel');
@@ -3103,6 +3107,8 @@
         fab.setAttribute('aria-expanded', String(open));
         panel.setAttribute('aria-hidden', String(!open));
         if (open) {
+          // free hosting sleeps when idle: wake the backend while the visitor types
+          if (!openChat.warmed) { openChat.warmed = true; fetch(CHAT_API_BASE + '/api/health').catch(() => { }); }
           if (!body.children.length) {
             addMsg('bot', "Hi! 👋 I'm Aritra's AI assistant. Ask me about his skills, projects, experience or how to get in touch.");
           }

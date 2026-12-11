@@ -1,0 +1,21 @@
+# Render Blueprint — deploys the portfolio chat backend (chatbot/app.py).
+# Render dashboard → New → Blueprint → pick this repo.
+services:
+  - type: web
+    name: aritra-portfolio-chat
+    runtime: python
+    plan: free
+    rootDir: chatbot
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEY
+        sync: false # Render asks you for the value; it is never stored in git
+      - key: ALLOWED_ORIGINS
+        value: https://aritra45.github.io
+      - key: CHAT_MODEL
+        value: gemini-2.5-flash
