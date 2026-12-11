@@ -198,19 +198,28 @@ async def health() -> dict:
     return {"ok": True, "model": MODEL}
 
 
-# ── serve the portfolio itself (handy for local testing) ─────────────────────
+# ── serve the portfolio itself — local testing only ──────────────────────────
+# In production (SERVE_SITE=false) this is an API-only backend; the site is hosted elsewhere.
 # Only the public site files are exposed — never this chatbot folder or its .env.
-@app.get("/", include_in_schema=False)
-async def index() -> FileResponse:
-    return FileResponse(SITE_ROOT / "index.html")
+SERVE_SITE = os.getenv("SERVE_SITE", "true").lower() == "true" and (SITE_ROOT / "index.html").is_file()
 
+if SERVE_SITE:
 
-@app.get("/{filename}.pdf", include_in_schema=False)
-async def cv(filename: str) -> FileResponse:
-    path = (SITE_ROOT / f"{filename}.pdf").resolve()
-    if path.parent != SITE_ROOT or not path.is_file():
-        raise HTTPException(404)
-    return FileResponse(path)
+    @app.get("/", include_in_schema=False)
+    async def index() -> FileResponse:
+        return FileResponse(SITE_ROOT / "index.html")
 
+    @app.get("/{filename}.pdf", include_in_schema=False)
+    async def cv(filename: str) -> FileResponse:
+        path = (SITE_ROOT / f"{filename}.pdf").resolve()
+        if path.parent != SITE_ROOT or not path.is_file():
+            raise HTTPException(404)
+        return FileResponse(path)
 
-app.mount("/images", StaticFiles(directory=SITE_ROOT / "images"), name="images")
+    app.mount("/images", StaticFiles(directory=SITE_ROOT / "images"), name="images")
+
+else:
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> dict:
+        return {"service": "Aritra Deb portfolio chat API", "chat": "POST /api/chat", "health": "/api/health"}
