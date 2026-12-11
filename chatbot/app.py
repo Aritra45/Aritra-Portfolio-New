@@ -15,6 +15,7 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 from google import genai
@@ -36,8 +37,14 @@ SITE_ROOT = HERE.parent  # folder holding index.html
 # ── configuration (override via environment / .env) ─────────────────────────
 MODEL = os.getenv("CHAT_MODEL", "gemini-2.5-flash")
 MAX_TOKENS = int(os.getenv("CHAT_MAX_TOKENS", "4096"))
+def _origin(url: str) -> str:
+    """'https://site.io/some/path/' -> 'https://site.io' (browsers send only scheme + host)."""
+    p = urlsplit(url.strip())
+    return f"{p.scheme}://{p.netloc}" if p.scheme and p.netloc else url.strip().rstrip("/")
+
+
 ALLOWED_ORIGINS = [
-    o.strip()
+    _origin(o)
     for o in os.getenv(
         "ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500"
     ).split(",")

@@ -22,6 +22,6 @@ services:
       - key: GEMINI_API_KEY
         sync: false # Render asks you for the value; it is never stored in git
       - key: ALLOWED_ORIGINS
-        value: https://aritra45.github.io
+        value: https://aritradeb.netlify.app,https://aritra45.github.io
       - key: CHAT_MODEL
         value: gemini-2.5-flash
