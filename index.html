@@ -3057,7 +3057,7 @@
       //  - served by the backend itself (uvicorn on :8000)  -> same origin
       //  - opened locally some other way (Live Server etc.) -> local backend
       //  - live site                                        -> Render backend
-      const RENDER_API = 'https://aritra-portfolio-chat.onrender.com'; // your Render service URL
+      const RENDER_API = 'https://aritra-portfolio-new.onrender.com'; // your Render service URL
       const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
       const CHAT_API_BASE = location.port === '8000' ? '' : (isLocal ? 'http://localhost:8000' : RENDER_API);
 
